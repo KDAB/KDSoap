@@ -32,6 +32,9 @@
 #endif
 #include <QSignalSpy>
 #include <QTimer>
+#ifdef Q_OS_UNIX
+#include <unistd.h>
+#endif
 using namespace KDSoapUnitTestHelpers;
 
 Q_DECLARE_METATYPE(QFile::Permissions)
@@ -1008,6 +1011,10 @@ private Q_SLOTS:
             // this has been confirmed in tst_qfile.cpp in the Qt unittests
             QEXPECT_FAIL("unreadable", "Windows does not currently support non-readable files.", Abort);
         }
+#endif
+#ifdef Q_OS_UNIX
+        if (!(permissions & QFile::ReadOwner) && ::geteuid() == 0)
+            QSKIP("root can read files without read permission");
 #endif
 
         const QByteArray firstLine = reply.left(reply.indexOf('\r'));
