@@ -12,9 +12,14 @@ find_package(
 ) #libkode requires Xml
 list(APPEND QT_LIBRARIES Qt${QT_VERSION_MAJOR}::Xml)
 
-include_directories(libkode)
-
-remove_definitions(-DQT_NO_CAST_TO_ASCII -DQT_NO_CAST_FROM_ASCII -DQT_NO_CAST_FROM_BYTEARRAY -DQT_NO_FOREACH)
+list(
+    REMOVE_ITEM
+    KDSOAP_COMPILE_DEFINITIONS
+    QT_NO_CAST_TO_ASCII
+    QT_NO_CAST_FROM_ASCII
+    QT_NO_CAST_FROM_BYTEARRAY
+    QT_NO_FOREACH
+)
 
 set(SOURCES_LIB
     libkode/common/fileprovider.cpp
@@ -85,6 +90,11 @@ add_library(
 target_link_libraries(
     kdwsdl2cpp_lib ${QT_LIBRARIES}
 )
+kdsoap_apply_compile_settings(kdwsdl2cpp_lib)
+target_include_directories(
+    kdwsdl2cpp_lib
+    PUBLIC libkode
+)
 
 add_executable(
     kdwsdl2cpp
@@ -93,6 +103,7 @@ add_executable(
 target_link_libraries(
     kdwsdl2cpp kdwsdl2cpp_lib ${QT_LIBRARIES}
 )
+kdsoap_apply_compile_settings(kdwsdl2cpp)
 set_target_properties(kdwsdl2cpp PROPERTIES OUTPUT_NAME kdwsdl2cpp${${PROJECT_NAME}_LIBRARY_QTID})
 
 install(

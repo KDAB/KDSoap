@@ -57,6 +57,7 @@ add_library(
     KDSoap::kdsoap ALIAS kdsoap
 )
 
+kdsoap_apply_compile_settings(kdsoap)
 set_target_properties(kdsoap PROPERTIES OUTPUT_NAME "kdsoap${${PROJECT_NAME}_LIBRARY_QTID}")
 if(${PROJECT_NAME}_STATIC)
     target_compile_definitions(kdsoap PUBLIC KDSOAP_STATICLIB)
@@ -73,6 +74,7 @@ else()
 endif()
 target_include_directories(
     kdsoap
+    PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>" "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
     INTERFACE "$<INSTALL_INTERFACE:${client_INCLUDE_DIR}>"
 )
 set_target_properties(kdsoap PROPERTIES SOVERSION ${${PROJECT_NAME}_SOVERSION} VERSION ${${PROJECT_NAME}_VERSION})

@@ -13,9 +13,10 @@ find_package(
 list(APPEND QT_LIBRARIES Qt${QT_VERSION_MAJOR}::Widgets)
 
 include(${CMAKE_BINARY_DIR}/KDSoap/KDSoapMacros.cmake)
-include_directories(../src/ ../src/KDSoapClient/ ../src/KDSoapServer/)
 
-add_subdirectory(helloworld_client)
-add_subdirectory(helloworld_server)
-add_subdirectory(bank_gui)
-add_subdirectory(bank_wsdl)
+# Each example builds a target named after its directory.
+# The repository's compile settings are applied here, to keep them out of the examples' own CMakeLists.txt.
+foreach(example helloworld_client helloworld_server bank_gui bank_wsdl)
+    add_subdirectory(${example})
+    kdsoap_apply_compile_settings(${example})
+endforeach()

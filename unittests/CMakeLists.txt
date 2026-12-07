@@ -12,21 +12,9 @@ find_package(
 )
 list(APPEND QT_LIBRARIES Qt${QT_VERSION_MAJOR}::Test)
 
-include_directories(
-    ../src/
-    ../src/KDSoapClient/
-    ../src/KDSoapServer/
-    ../testtools/
-    ../kdwsdl2cpp/
-    ../kdwsdl2cpp/src/
-    ../kdwsdl2cpp/libkode/code_generation/
-    ../kdwsdl2cpp/libkode/
-    ../kdwsdl2cpp/libkode/schema/
-    ../kdwsdl2cpp/wsdl/
-)
 include(${CMAKE_BINARY_DIR}/KDSoap/KDSoapMacros.cmake)
 
-remove_definitions(-DQT_NO_CAST_FROM_ASCII)
+list(REMOVE_ITEM KDSOAP_COMPILE_DEFINITIONS QT_NO_CAST_FROM_ASCII)
 
 set(LSAN_SUPPRESSIONS_FILE "${CMAKE_CURRENT_SOURCE_DIR}/lsan.sup")
 
@@ -41,10 +29,11 @@ macro(add_unittest _source)
         else()
             set(KSWSDL2CPP_OPTION ${KSWSDL2CPP_OPTION} -use-local-files-only)
         endif()
-        kdsoap_generate_wsdl(_test ${WSDL_FILES})
+        kdsoap_generate_wsdl(_test TARGET ${_name} ${WSDL_FILES})
     endif()
 
     add_executable(${_name} ${_source} ${_test})
+    kdsoap_apply_compile_settings(${_name})
 
     add_test(NAME kdsoap-${_name} COMMAND ${_name})
     set_tests_properties(kdsoap-${_name} PROPERTIES ENVIRONMENT "LSAN_OPTIONS=suppressions=${LSAN_SUPPRESSIONS_FILE}")
@@ -107,7 +96,9 @@ add_subdirectory(ranges)
 add_subdirectory(webcalls)
 add_subdirectory(webcalls_wsdl)
 
+find_path(BOOST_OPTIONAL_DIR NAMES boost/optional.hpp)
 if(BOOST_OPTIONAL_DIR)
+    message(STATUS "Found boost/optional.hpp in ${BOOST_OPTIONAL_DIR}")
     add_subdirectory(optionaltype_boost_optional)
     add_subdirectory(default_attribute_value_wsdl)
 endif()

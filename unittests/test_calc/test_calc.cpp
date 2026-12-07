@@ -13,7 +13,6 @@
 #include <KDSoapClientInterface.h>
 #include <KDSoapMessage.h>
 #include <KDSoapNamespaceManager.h>
-#include <KDSoapServer.h>
 #include <QDebug>
 #include <QEventLoop>
 #include <QTest>

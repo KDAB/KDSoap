@@ -104,14 +104,21 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     )
 endif()
 
+set(KDSOAP_COMPILE_OPTIONS "")
 if(CMAKE_COMPILE_WARNING_AS_ERROR)
     # These -Wno-error flags are here to enable -Werror for clazy in CI
     # it doesn't mean we endorse those warnings.
     # MSVC is untested and probably will have a few hundered errors
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        add_compile_options(-Wno-error=deprecated-declarations)
+        list(APPEND KDSOAP_COMPILE_OPTIONS -Wno-error=deprecated-declarations)
         if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-            add_compile_options(-Wno-error=documentation -Wno-error=unused-private-field -Wno-error=c++20-extensions)
+            list(
+                APPEND
+                KDSOAP_COMPILE_OPTIONS
+                -Wno-error=documentation
+                -Wno-error=unused-private-field
+                -Wno-error=c++20-extensions
+            )
         endif()
     endif()
 endif()
@@ -133,12 +140,6 @@ else()
 endif()
 include(KDQtInstallPaths) #to set QT_INSTALL_FOO variables
 
-find_path(BOOST_OPTIONAL_DIR NAMES boost/optional.hpp)
-if(BOOST_OPTIONAL_DIR)
-    message(STATUS "Found boost/optional.hpp in ${BOOST_OPTIONAL_DIR}")
-    include_directories(${BOOST_OPTIONAL_DIR})
-endif()
-
 set(CMAKE_INCLUDE_CURRENT_DIR TRUE)
 set(CMAKE_AUTOMOC TRUE)
 set(CMAKE_AUTORCC ON)
@@ -153,11 +154,25 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN 1)
 
 include(KDCompilerFlags)
 
-add_definitions(-DQT_NO_CAST_TO_ASCII -DQT_NO_CAST_FROM_ASCII -DQT_NO_CAST_FROM_BYTEARRAY -DQURL_NO_CAST_FROM_STRING)
-add_definitions(-DUSE_EXCEPTIONS -DQT_FATAL_ASSERT -DQT_NO_FOREACH)
+set(KDSOAP_COMPILE_DEFINITIONS
+    ${KD_COMPILE_DEFINITIONS}
+    QT_NO_CAST_TO_ASCII
+    QT_NO_CAST_FROM_ASCII
+    QT_NO_CAST_FROM_BYTEARRAY
+    QURL_NO_CAST_FROM_STRING
+    QT_FATAL_ASSERT
+    QT_NO_FOREACH
+)
 if(MSVC)
-    add_definitions(-D_SCL_SECURE_NO_WARNINGS)
+    list(APPEND KDSOAP_COMPILE_DEFINITIONS _SCL_SECURE_NO_WARNINGS)
 endif()
+
+# Applies KDSOAP_COMPILE_DEFINITIONS and KDSOAP_COMPILE_OPTIONS, as set in the calling directory.
+# For this repository's own targets; these settings never reach applications.
+function(kdsoap_apply_compile_settings target)
+    target_compile_definitions(${target} PRIVATE ${KDSOAP_COMPILE_DEFINITIONS})
+    target_compile_options(${target} PRIVATE ${KDSOAP_COMPILE_OPTIONS})
+endfunction()
 
 if(${PROJECT_NAME}_STATIC)
     set(${PROJECT_NAME}_LIBRARY_MODE "STATIC")
@@ -184,10 +199,6 @@ include(KDInstallLocation)
 
 if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
     set(${PROJECT_NAME}_IS_ROOT_PROJECT TRUE)
-
-    if(CMAKE_BUILD_TYPE MATCHES "Release")
-        add_definitions(-DNDEBUG)
-    endif()
 
     message(STATUS "Building ${PROJECT_NAME} ${${PROJECT_NAME}_VERSION} in ${CMAKE_BUILD_TYPE} mode. "
                    "Installing to ${CMAKE_INSTALL_PREFIX}"

@@ -9,7 +9,7 @@ project(bank_wsdl)
 
 set(bank_wsdl_SRCS bank_wsdl.cpp)
 
-kdsoap_generate_wsdl(bank_wsdl_SRCS BLZService.wsdl)
+kdsoap_generate_wsdl(bank_wsdl_SRCS TARGET bank_wsdl BLZService.wsdl)
 
 add_executable(
     bank_wsdl
