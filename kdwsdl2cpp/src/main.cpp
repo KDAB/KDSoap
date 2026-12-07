@@ -106,7 +106,8 @@ int main(int argc, char **argv)
     Settings::NSMapping nsmapping; // XML mappings from URL to short code
     Settings::OptionalElementType optionalElementType = Settings::ENone;
 
-    for (const QString &mapping : parser.values(options.namespaceMapping)) {
+    const QStringList mappings = parser.values(options.namespaceMapping);
+    for (const QString &mapping : mappings) {
         if (mapping.startsWith('@')) {
             QString mappingFileName = mapping.mid(1); // +1 to skip the '@'
             QFile file(mappingFileName);
