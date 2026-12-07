@@ -9,7 +9,7 @@ project(bank_gui)
 
 set(bank_gui_SRCS bank_gui.cpp mainwindow.cpp mainwindow.h)
 
-kdsoap_generate_wsdl(bank_gui_SRCS BLZService.wsdl)
+kdsoap_generate_wsdl(bank_gui_SRCS TARGET bank_gui BLZService.wsdl)
 
 add_executable(
     bank_gui

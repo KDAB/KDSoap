@@ -5,8 +5,6 @@
 # SPDX-License-Identifier: MIT
 #
 
-include_directories(.. ../KDSoapClient)
-
 set(SOURCES
     KDSoapDelayedResponseHandle.cpp
     KDSoapDelayedResponseHandle.h
@@ -35,6 +33,7 @@ add_library(
     kdsoap-server
     ${KDSoap_LIBRARY_MODE} ${SOURCES}
 )
+kdsoap_apply_compile_settings(kdsoap-server)
 set_target_properties(kdsoap-server PROPERTIES OUTPUT_NAME "kdsoap-server${${PROJECT_NAME}_LIBRARY_QTID}")
 if(${PROJECT_NAME}_STATIC)
     target_compile_definitions(kdsoap-server PUBLIC KDSOAPSERVER_STATICLIB)
@@ -51,6 +50,7 @@ else()
 endif()
 target_include_directories(
     kdsoap-server
+    PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
     INTERFACE "$<INSTALL_INTERFACE:${server_INCLUDE_DIR}>"
 )
 set_target_properties(

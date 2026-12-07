@@ -12,8 +12,6 @@ find_package(
 )
 list(APPEND QT_LIBRARIES Qt${QT_VERSION_MAJOR}::Xml)
 
-include_directories(.. ../src/KDSoapClient)
-
 set(testtools_srcs httpserver_p.cpp testtools.qrc)
 
 add_library(
@@ -21,7 +19,12 @@ add_library(
     ${testtools_srcs}
 )
 target_link_libraries(
-    testtools ${QT_LIBRARIES}
+    testtools ${QT_LIBRARIES} kdsoap
+)
+kdsoap_apply_compile_settings(testtools)
+target_include_directories(
+    testtools
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 )
 if(Qt5_POSITION_INDEPENDENT_CODE)
     set_target_properties(testtools PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
