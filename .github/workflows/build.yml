@@ -80,13 +80,14 @@ jobs:
         if: ${{ runner.os == 'Windows' }}
         uses: KDABLabs/msvc-dev-cmd-action@v3
 
+      # Keep the deprecated spellings: CMake < 4.4 silently ignores -Wuninitialized and -Werror=author
       - name: Configure project
         run: >
           cmake -S . -B ./build -G Ninja
           --warn-uninitialized -Werror=dev
           -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
           -DKDSoap_QT6=${{ startsWith(matrix.config.qt_version, '6.') }}
-          -DKDSoap_STATIC=${{ matrix.build_type == 'static' }}
+          -DKDSoap_STATIC=${{ matrix.link_type == 'static' }}
           -DKDSoap_TESTS=${{ matrix.build_type == 'Debug' }}
           -DKDSoap_EXAMPLES=${{ matrix.build_type == 'Debug' }}
           -DKDSoap_DOCS=${{ matrix.build_type == 'Debug' && runner.os == 'Linux' }}
@@ -107,7 +108,7 @@ jobs:
         run: ctest --test-dir ./build -C ${{ matrix.build_type }} --output-on-failure
 
       - name: Run tests on macOS
-        if: ${{ matrix.build_type == 'Debug' && runner.os != 'macOS' }}
+        if: ${{ matrix.build_type == 'Debug' && runner.os == 'macOS' }}
         run: >
           ctest --test-dir ./build -C ${{ matrix.build_type }} --output-on-failure
           -E 'kdsoap-test_serverlib|kdsoap-test_wsdl_document'
