@@ -105,7 +105,11 @@ private slots:
         message.addArgument(QLatin1String("bstrParam2"), QLatin1String("def"));
         KDSoapMessage ret = client.call(QLatin1String("Method1"), message);
         QVERIFY(ret.isFault());
-        QCOMPARE(ret.faultAsString(), QString::fromLatin1("Fault code 1: Connection refused"));
+#ifdef Q_OS_MACOS
+        QCOMPARE(ret.faultAsString(), QString::fromLatin1("Fault code 99: Connection refused")); // UnknownNetworkError
+#else
+        QCOMPARE(ret.faultAsString(), QString::fromLatin1("Fault code 1: Connection refused")); // ConnectionRefusedError
+#endif
     }
 
 #if 0 // 2025: AJAX samples are no longer available

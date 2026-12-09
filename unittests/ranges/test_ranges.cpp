@@ -124,7 +124,7 @@ void TestRangeRequests::initTestCase()
     server = new FileServer(testFileData);
     QVERIFY(server->listen(QHostAddress::LocalHost));
 
-    testUrl = QUrl(QString("http://localhost:%1/path/to/file_download.txt").arg(server->serverPort()));
+    testUrl = QUrl(QString("http://127.0.0.1:%1/path/to/file_download.txt").arg(server->serverPort()));
 
     manager = new QNetworkAccessManager(this);
 }

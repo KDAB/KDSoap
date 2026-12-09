@@ -44,7 +44,7 @@ private Q_SLOTS:
 
         // Example countries and their offsets.
 
-        QTest::newRow("empty") << "" << QDateTime({2020, 1, 1}, {0, 0}, QTimeZone::systemTimeZone()).timeZoneAbbreviation();
+        QTest::newRow("empty") << "" << QDateTime({2020, 1, 1}, {0, 0}).timeZoneAbbreviation(); // local time
         QTest::newRow("Z") << "Z" << "UTC";
         QTest::newRow("US Minor outlying islands") << "-12:00" << "UTC-12:00";
         QTest::newRow("New Zealand (Niue)") << "-11:00" << "UTC-11:00";
