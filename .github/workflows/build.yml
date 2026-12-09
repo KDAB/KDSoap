@@ -109,6 +109,8 @@ jobs:
 
       - name: Run tests on macOS
         if: ${{ matrix.build_type == 'Debug' && runner.os == 'macOS' }}
+        # serverlib and wsdl_document: the SSL handshake fails, macOS doesn't trust the test CA.
+        # serverlib: testSuspend gets other error codes.
         run: >
           ctest --test-dir ./build -C ${{ matrix.build_type }} --output-on-failure
           -E 'kdsoap-test_serverlib|kdsoap-test_wsdl_document'
