@@ -352,6 +352,11 @@ void HttpServerThread::run()
         m_partialRequest.clear();
 
         if (headerValue("_path").endsWith("terminateThread")) { // we're asked to exit
+            // Without a reply, the client request never finishes on macOS
+            clientSocket->write("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+            if (!clientSocket->waitForBytesWritten(2000)) {
+                qDebug() << "HttpServerThread:" << clientSocket->error() << "writing the reply to terminateThread";
+            }
             break; // normal exit
         }
 
