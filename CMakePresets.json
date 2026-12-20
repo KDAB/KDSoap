@@ -44,6 +44,17 @@
       }
     },
     {
+      "name": "ci-msan",
+      "description": "msan preset for ci only",
+      "inherits": ["dev"],
+      "cacheVariables": {
+        "CMAKE_C_COMPILER": "clang-21",
+        "CMAKE_CXX_COMPILER": "clang++-21",
+        "CMAKE_PREFIX_PATH": "$env{QT6_DIR}",
+        "CMAKE_TOOLCHAIN_FILE": "$env{QT6_DIR}/msan.cmake"
+      }
+    },
+    {
       "name": "dev-tsan",
       "inherits": ["dev"],
       "cacheVariables": {
