@@ -496,6 +496,8 @@ private Q_SLOTS:
         QTest::addColumn<QString>("expectedResult");
 
         QTest::newRow("invalid 13") << serverResponseXML.arg("&#x13;") << request << QString("subject ?");
+        QTest::newRow("invalid 13 after non-ascii") << serverResponseXML.arg(QString::fromUtf8("\xc3\xa9\xc3\xa9\xc3\xa9&#x13;")) << request
+                                                    << QString::fromUtf8("subject \xc3\xa9\xc3\xa9\xc3\xa9?");
         QTest::newRow("valid A") << serverResponseXML.arg("&#x41;") << request << QString("subject A");
         QTest::newRow("valid B") << serverResponseXML.arg("&#x42;") << request << QString("subject B");
         QTest::newRow("valid_single_quote") << serverResponseXML.arg("&#039;") << request << QString("subject '");
