@@ -164,16 +164,18 @@ static bool isInvalidCharRef(const QByteArray &charRef)
 
 static QByteArray handleNotWellFormedError(const QByteArray &data, qint64 offset)
 {
-    qint64 i = offset - 1; // offset is the char following the failing one
+    // offset counts decoded characters, not bytes
+    const QString text = QString::fromUtf8(data);
+    qint64 i = qMin(offset, qint64(text.size())) - 1; // offset is the char following the failing one
     QByteArray dataCleanedUp;
     QByteArray originalSequence;
 
-    while (i >= 0 && data.at(i) != '&') {
-        if (data.at(i) == '<') { // InvalidXML but not invalid characters related
+    while (i >= 0 && text.at(i) != QLatin1Char('&')) {
+        if (text.at(i) == QLatin1Char('<')) { // InvalidXML but not invalid characters related
             return dataCleanedUp;
         }
 
-        originalSequence.prepend(data.at(i));
+        originalSequence.prepend(text.at(i).toLatin1());
         i--;
     }
 
@@ -181,6 +183,9 @@ static QByteArray handleNotWellFormedError(const QByteArray &data, qint64 offset
         qWarning() << "found an invalid character sequence to remove:" << QLatin1String(originalSequence.prepend('&').constData());
         dataCleanedUp = data;
         dataCleanedUp = dataCleanedUp.replace(originalSequence, "?");
+        if (dataCleanedUp == data) {
+            return QByteArray(); // nothing replaced, parsing again would fail the same way
+        }
     }
     return dataCleanedUp;
 }

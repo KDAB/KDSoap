@@ -496,6 +496,8 @@ private Q_SLOTS:
         QTest::addColumn<QString>("expectedResult");
 
         QTest::newRow("invalid 13") << serverResponseXML.arg("&#x13;") << request << QString("subject ?");
+        QTest::newRow("invalid 13 after non-ascii") << serverResponseXML.arg(QString::fromUtf8("\xc3\xa9\xc3\xa9\xc3\xa9&#x13;")) << request
+                                                    << QString::fromUtf8("subject \xc3\xa9\xc3\xa9\xc3\xa9?");
         QTest::newRow("valid A") << serverResponseXML.arg("&#x41;") << request << QString("subject A");
         QTest::newRow("valid B") << serverResponseXML.arg("&#x42;") << request << QString("subject B");
         QTest::newRow("valid_single_quote") << serverResponseXML.arg("&#039;") << request << QString("subject '");
@@ -536,6 +538,24 @@ private Q_SLOTS:
                  QString("AAMkAGNiY2YxMjY3LTUxYjgtNGI1Yy1hOTM2LTU4MTM5OTZiNjdjYgBGAAAAAABW2gY0kRG1SqggDTNZN6i8BwBIq5JjIBY/"
                          "RqWQllrF0GSkAAAAB35xAADdYfTPFV6CTIqqxeIriLL3ALilZ3SGAAA="));
         QCOMPARE(message.subject(), expectedResult); // We are supposed to have replace invalid characters
+    }
+
+    void testInvalidCharRefWithNonAscii() // must give a fault, not parse the same data again and again
+    {
+        const QString serverResponseXml = QString::fromUtf8("<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\">"
+                                                            "<s:Body><Response>&\xc3\xa9x13;</Response></s:Body>"
+                                                            "</s:Envelope>");
+        HttpServerThread server(serverResponseXml.toUtf8(), HttpServerThread::Public);
+        ExchangeServices service(this);
+        service.setEndPoint(server.endPoint());
+        GetFolderJob *job = new GetFolderJob(&service);
+
+        QEventLoop loop;
+        QObject::connect(job, &GetFolderJob::finished, &loop, &QEventLoop::quit);
+        job->start();
+        loop.exec();
+
+        QVERIFY(job->isFault());
     }
 
     void testAttachmentMessage() // SOAP-111

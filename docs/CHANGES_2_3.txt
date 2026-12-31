@@ -7,7 +7,7 @@ General:
 
 Client-side:
 ============
-*
+* Fix replacing invalid character references in responses that contain non-ASCII characters (#353)
 
 Server-side:
 ============
