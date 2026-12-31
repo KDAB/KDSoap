@@ -540,6 +540,24 @@ private Q_SLOTS:
         QCOMPARE(message.subject(), expectedResult); // We are supposed to have replace invalid characters
     }
 
+    void testInvalidCharRefWithNonAscii() // must give a fault, not parse the same data again and again
+    {
+        const QString serverResponseXml = QString::fromUtf8("<s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\">"
+                                                            "<s:Body><Response>&\xc3\xa9x13;</Response></s:Body>"
+                                                            "</s:Envelope>");
+        HttpServerThread server(serverResponseXml.toUtf8(), HttpServerThread::Public);
+        ExchangeServices service(this);
+        service.setEndPoint(server.endPoint());
+        GetFolderJob *job = new GetFolderJob(&service);
+
+        QEventLoop loop;
+        QObject::connect(job, &GetFolderJob::finished, &loop, &QEventLoop::quit);
+        job->start();
+        loop.exec();
+
+        QVERIFY(job->isFault());
+    }
+
     void testAttachmentMessage() // SOAP-111
     {
         HttpServerThread server(queryResponse(), HttpServerThread::Public);

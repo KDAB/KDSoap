@@ -183,6 +183,9 @@ static QByteArray handleNotWellFormedError(const QByteArray &data, qint64 offset
         qWarning() << "found an invalid character sequence to remove:" << QLatin1String(originalSequence.prepend('&').constData());
         dataCleanedUp = data;
         dataCleanedUp = dataCleanedUp.replace(originalSequence, "?");
+        if (dataCleanedUp == data) {
+            return QByteArray(); // nothing replaced, parsing again would fail the same way
+        }
     }
     return dataCleanedUp;
 }
